@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102a43"><link rel="manifest" href="manifest.json">
+<title>جست‌وجوی اطلاعات سایت</title>
+<style>
+:root{font-family:Tahoma,Arial,sans-serif;color:#142536;background:#f2f5f8}
+*{box-sizing:border-box}body{margin:0;padding:18px;max-width:760px;margin:auto}
+header{background:linear-gradient(135deg,#102a43,#176b87);color:white;padding:22px;border-radius:18px;margin-bottom:16px}
+h1{font-size:21px;margin:0 0 8px}header p{margin:0;color:#d9e8ef;font-size:13px}
+.panel{background:white;border:1px solid #e1e8ee;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 4px 16px #16324a0b}
+label{display:block;font-size:13px;font-weight:bold;margin-bottom:9px}
+input[type=text]{width:100%;padding:14px;border:1px solid #cbd6df;border-radius:11px;font-size:17px;direction:ltr;text-align:left}
+button,.filebtn{border:0;border-radius:11px;padding:12px 16px;font-weight:bold;font-size:14px;cursor:pointer}
+.primary{background:#176b87;color:white;width:100%;margin-top:10px}.secondary{background:#e8f1f5;color:#14516a}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.filebtn{display:inline-block;background:#e8f1f5;color:#14516a}
+input[type=file]{display:none}.muted{color:#657786;font-size:12px;line-height:1.8}
+#result{display:none}.resulthead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h2{font-size:17px;margin:0}.count{font-size:12px;color:#607080}
+.item{display:grid;grid-template-columns:minmax(110px, .8fr) 1.2fr;gap:12px;padding:12px 0;border-bottom:1px solid #edf1f4}
+.item:last-child{border:0}.key{font-size:12px;color:#607080;overflow-wrap:anywhere}.val{font-size:14px;font-weight:bold;overflow-wrap:anywhere}
+.empty{padding:18px;text-align:center;color:#8a4c26;background:#fff7ed;border-radius:12px;margin-top:12px}
+@media(max-width:430px){body{padding:12px}.item{grid-template-columns:1fr;gap:5px}}
+</style></head>
+<body>
+<header><h1>جست‌وجوی اطلاعات سایت</h1><p>کد سایت را وارد کنید تا تمام اطلاعات همان ردیف نمایش داده شود.</p></header>
+<section class="panel">
+<label for="code">کد سایت (Site code)</label>
+<input id="code" type="text" placeholder="مثلاً KH0060" autocomplete="off" autocapitalize="characters">
+<button class="primary" id="search">نمایش اطلاعات سایت</button>
+<div class="actions">
+<label class="filebtn" for="file">بارگذاری فایل اکسل جدید</label><input id="file" type="file" accept=".xlsx,.xls">
+<button class="secondary" id="reset">بازگشت به فایل اولیه</button>
+</div>
+<p class="muted" id="status">اطلاعات اولیه از فایل اکسل شما بارگذاری شده است. برای خواندن فایل اکسل جدید، اتصال اینترنت لازم است.</p>
+</section>
+<section class="panel" id="result">
+<div class="resulthead"><h2 id="siteTitle">اطلاعات سایت</h2><span class="count" id="rowCount"></span></div>
+<div id="fields"></div>
+</section>
+<div id="message" class="empty" style="display:none"></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+let initial={"headers": ["Site code", "site name", "Tag", "Site Priority", "Province", "Time period", "Questionnaire", "PM Priority", "kar", "kor", "shahr"], "rows": [{"Site code": "KH0060", "site name": "روشناوند", "Tag": "1", "Site Priority": "p2", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Indoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH0062", "site name": "آهنگران", "Tag": "1", "Site Priority": "p4", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Indoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH0073", "site name": "سنگ سبز", "Tag": "1", "Site Priority": "p4", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Indoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH0126", "site name": "زیبد", "Tag": "1", "Site Priority": "p4", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Indoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH0140", "site name": "بیدخت", "Tag": "1", "Site Priority": "p2", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Indoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH0145", "site name": "كاخك", "Tag": "1", "Site Priority": "p2", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Indoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH0271", "site name": "اداری", "Tag": "1", "Site Priority": "p3", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Indoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH0272", "site name": "شاهد(LX2)", "Tag": "1", "Site Priority": "p1", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Indoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH0364", "site name": "خیدری پس - خراسان رضوی", "Tag": "1", "Site Priority": "p4", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Outdoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH0447", "site name": "شوریده", "Tag": "1", "Site Priority": "p2", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Indoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH0770", "site name": "بیلندر", "Tag": "1", "Site Priority": "p3", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Indoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH0771", "site name": "کلات", "Tag": "1", "Site Priority": "p4", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Indoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH0968", "site name": "قنبرآباد", "Tag": "1", "Site Priority": "p2", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Indoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH0970", "site name": "قوژد", "Tag": "1", "Site Priority": "p3", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Indoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH0971", "site name": "خیبری", "Tag": "1", "Site Priority": "p3", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Indoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH1045", "site name": "خانیک", "Tag": "1", "Site Priority": "p4", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Indoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH1087", "site name": "نجم آباد", "Tag": "1", "Site Priority": "p4", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Indoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH1111", "site name": "سنو", "Tag": "1", "Site Priority": "p4", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Indoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH1192", "site name": "نوده میرمحراب", "Tag": "1", "Site Priority": "p4", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Outdoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH1242", "site name": "کارشک", "Tag": "1", "Site Priority": "p4", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Indoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH1541", "site name": "رضو سفلی", "Tag": "1", "Site Priority": "p4", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Outdoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH1542", "site name": "مهاباد", "Tag": "1", "Site Priority": "p4", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Outdoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH1584", "site name": "حاجی آباد", "Tag": "1", "Site Priority": "p4", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Indoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH1726", "site name": "برجوک", "Tag": "1", "Site Priority": "p4", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Indoor, Macro - Area", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH1917", "site name": "زیر جان", "Tag": "1", "Site Priority": "p4", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Indoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH2426", "site name": "کورشک", "Tag": "1", "Site Priority": "p4", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Outdoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}, {"Site code": "KH3335", "site name": "دیسفان", "Tag": "1", "Site Priority": "p4", "Province": "Razavi Khorasan", "Time period": "PM-1405-3", "Questionnaire": "Indoor, Macro - BTS Rack", "PM Priority": "Force", "kar": "حسین رضانژاد", "kor": "خ.مهدوی", "shahr": ""}]}; let dataset=initial;
+const $=id=>document.getElementById(id);
+async function loadInitial(){
+ const r=await fetch('./data.json'); initial=await r.json(); dataset=initial;
+ $('status').textContent=`فایل اولیه آماده است؛ ${dataset.rows.length} رکورد و ${dataset.headers.length} ستون.`;
+}
+function showMessage(t){$('message').textContent=t;$('message').style.display='block';$('result').style.display='none'}
+function search(){
+ const code=$('code').value.trim().toUpperCase();
+ if(!code){showMessage('لطفاً کد سایت را وارد کنید.');return}
+ const col=dataset.headers.findIndex(h=>h.toLowerCase()==='site code');
+ if(col<0){showMessage('ستون Site code در فایل پیدا نشد.');return}
+ const row=dataset.rows.find(r=>String(r[dataset.headers[col]]||'').trim().toUpperCase()===code);
+ if(!row){showMessage('کدی با این مقدار پیدا نشد. کد سایت را بررسی کنید.');return}
+ $('message').style.display='none';$('result').style.display='block';
+ $('siteTitle').textContent='اطلاعات سایت '+code;$('rowCount').textContent='۱ رکورد پیدا شد';
+ $('fields').innerHTML='';
+ dataset.headers.forEach(h=>{
+  const v=(row[h]??'').toString().trim();
+  const item=document.createElement('div');item.className='item';
+  const k=document.createElement('div');k.className='key';k.textContent=h;
+  const val=document.createElement('div');val.className='val';val.textContent=v||'ثبت نشده';
+  item.append(k,val);$('fields').append(item);
+ });
+}
+$('search').addEventListener('click',search);
+$('code').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
+$('file').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ if(!window.XLSX){showMessage('برای بارگذاری اکسل جدید، اینترنت را وصل کنید و دوباره تلاش کنید.');return}
+ try{
+  const data=await f.arrayBuffer(), book=XLSX.read(data,{type:'array'});
+  const sheet=book.Sheets[book.SheetNames[0]], matrix=XLSX.utils.sheet_to_json(sheet,{header:1,defval:''});
+  if(matrix.length<2)throw new Error('فایل داده‌ای ندارد.');
+  const headers=matrix[0].map(x=>String(x).trim());
+  if(!headers.some(h=>h.toLowerCase()==='site code'))throw new Error('ستون Site code در ردیف اول پیدا نشد.');
+  const rows=matrix.slice(1).filter(r=>r.some(x=>x!==''&&x!==null)).map(r=>Object.fromEntries(headers.map((h,i)=>[h,String(r[i]??'').trim()])));
+  dataset={headers,rows};$('status').textContent=`فایل «${f.name}» بارگذاری شد؛ ${rows.length} رکورد.`;
+  $('result').style.display='none';$('message').style.display='none';$('code').value='';
+ }catch(err){showMessage('خطا در خواندن فایل: '+err.message)}
+});
+$('reset').addEventListener('click',()=>{dataset=initial;$('status').textContent=`فایل اولیه فعال شد؛ ${dataset.rows.length} رکورد.`;$('result').style.display='none';$('message').style.display='none';$('file').value='';});
+loadInitial().catch(()=>showMessage('فایل داده اولیه پیدا نشد. همه فایل‌های برنامه را کنار هم نگه دارید.'));
+
+</script></body></html>
