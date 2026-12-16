@@ -70,15 +70,19 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 try {
                     WebView reportView = new WebView(MainActivity.this);
-                    reportView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
-                    new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                        try {
-                            PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
-                            pm.print("Gonsite-Report", reportView.createPrintDocumentAdapter("Gonsite Report"), new PrintAttributes.Builder().build());
-                        } catch (Exception e) {
-                            Toast.makeText(MainActivity.this, "امکان چاپ در این دستگاه فراهم نشد", Toast.LENGTH_LONG).show();
+                    reportView.setWebViewClient(new WebViewClient() {
+                        @Override public void onPageFinished(WebView view, String url) {
+                            view.postDelayed(() -> {
+                                try {
+                                    PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
+                                    pm.print("Gonsite-Report", view.createPrintDocumentAdapter("Gonsite Report"), new PrintAttributes.Builder().build());
+                                } catch (Exception e) {
+                                    Toast.makeText(MainActivity.this, "امکان چاپ در این دستگاه فراهم نشد", Toast.LENGTH_LONG).show();
+                                }
+                            }, 350);
                         }
-                    }, 700);
+                    });
+                    reportView.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null);
                 } catch (Exception e) {
                     Toast.makeText(MainActivity.this, "خطا در ساخت گزارش", Toast.LENGTH_LONG).show();
                 }
