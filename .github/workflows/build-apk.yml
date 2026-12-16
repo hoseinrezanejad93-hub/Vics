@@ -29,6 +29,7 @@ jobs:
         shell: bash
         run: |
           set -e
+
           echo "ANDROID_HOME=$ANDROID_HOME"
 
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager 2>/dev/null | head -n 1)"
@@ -39,6 +40,7 @@ jobs:
           fi
 
           echo "Using SDK Manager: $SDKMANAGER"
+
           echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
 
@@ -57,6 +59,8 @@ jobs:
       - name: Prepare Gonasite
         shell: bash
         run: |
+          set -e
+
           mkdir -p app/src/main/java/com/example/sitelookup
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/res/drawable
@@ -66,12 +70,14 @@ jobs:
           test -f ic_gonsite.png
 
           cp MainActivity.java app/src/main/java/com/example/sitelookup/MainActivity.java
+
           cp index.html app/src/main/assets/index.html
+
           cp ic_gonsite.png app/src/main/res/drawable/ic_gonsite.png
 
           cat > app/build.gradle <<'EOF'
           plugins {
-              id 'com.android.application' version '8.7.3'
+              id 'com.android.application'
           }
 
           android {
@@ -82,42 +88,59 @@ jobs:
                   applicationId 'com.example.sitelookup'
                   minSdk 23
                   targetSdk 28
-                  versionCode 4
-                  versionName '2.2'
+                  versionCode 5
+                  versionName '2.3'
               }
           }
           EOF
 
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
               <application
                   android:label="Gonasite"
                   android:icon="@drawable/ic_gonsite"
                   android:roundIcon="@drawable/ic_gonsite"
                   android:usesCleartextTraffic="true"
                   android:theme="@android:style/Theme.Material.Light.NoActionBar">
+
                   <activity
                       android:name=".MainActivity"
                       android:exported="true">
+
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN"/>
                           <category android:name="android.intent.category.LAUNCHER"/>
                       </intent-filter>
+
                   </activity>
               </application>
+
           </manifest>
           EOF
 
-      - name: Verify packaged HTML
+      - name: Verify Gonasite HTML
         shell: bash
         run: |
-          grep -q "داشبورد مدیریت سایت‌ها" app/src/main/assets/index.html
-          if grep -q 'id="homeSearch"' app/src/main/assets/index.html; then
-            echo "ERROR: old Home search field exists"
+          set -e
+
+          HTML="app/src/main/assets/index.html"
+
+          test -s "$HTML"
+
+          grep -q "function exportXlsx" "$HTML"
+
+          grep -q "gonsite_v2_data" "$HTML"
+
+          if grep -q 'id="homeSearch"' "$HTML"; then
+            echo "ERROR: Old Home search field detected"
             exit 1
           fi
-          grep -q "function exportXlsx" app/src/main/assets/index.html
-          echo "Dashboard and Excel export verified."
+
+          echo "Gonasite HTML verification successful."
+          echo "Excel export function found."
+          echo "Existing data key preserved."
+          echo "Old Home search field removed."
 
       - name: Build Gonasite APK
         run: gradle --no-daemon assembleDebug
