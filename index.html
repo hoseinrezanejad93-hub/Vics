@@ -21,9 +21,9 @@ main{padding:16px 14px 112px;max-width:820px;margin:auto}
 .stat.alert b{color:var(--red)}.stat.alert:after{background:#fff0f0}
 .search{width:100%;padding:14px 16px;border:1px solid #cfdeed;border-radius:14px;font-size:15px;margin:12px 0;background:#fff;outline:none}
 .search:focus,input:focus,select:focus,textarea:focus{border-color:#65a7df;box-shadow:0 0 0 3px #dceeff}
-nav{position:fixed;z-index:10;bottom:0;left:0;right:0;display:flex;gap:7px;overflow-x:auto;padding:9px max(10px,calc((100vw - 800px)/2)) calc(9px + env(safe-area-inset-bottom));background:#ffffffed;backdrop-filter:blur(14px);border-top:1px solid var(--line);box-shadow:0 -5px 22px #183e6412;scrollbar-width:none}
-nav::-webkit-scrollbar{display:none}
-nav button{flex:1 0 74px;min-width:70px;border:0;background:transparent;border-radius:13px;padding:9px 5px;color:#667b92;font-family:inherit;font-size:12px;font-weight:bold;line-height:1.55}
+nav{position:fixed;z-index:10;bottom:0;left:0;right:0;display:flex;gap:4px;overflow:hidden;padding:7px max(8px,calc((100vw - 800px)/2)) calc(7px + env(safe-area-inset-bottom));background:#ffffffed;backdrop-filter:blur(14px);border-top:1px solid var(--line);box-shadow:0 -5px 22px #183e6412}
+nav button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;border-radius:13px;padding:6px 2px;color:#667b92;font-family:inherit;font-size:11px;font-weight:bold;line-height:1.4;white-space:nowrap}
+nav button .nav-icon{font-family:Tahoma,Arial,sans-serif;font-size:22px;line-height:1.2}
 nav button.active{background:#e8f3ff;color:#075b9f}
 h2{font-size:20px;margin:19px 2px 12px;color:var(--navy);font-weight:900}
 h3{font-size:16px;margin:0 0 8px;color:var(--navy);font-weight:900}
@@ -74,8 +74,12 @@ footer{text-align:center;color:#8a9aab;font-size:11px;margin:24px}
 <div class="section-head"><h2>تیکت‌های فعال</h2><button class="btn alt" onclick="showPage('tickets')">مشاهده همه</button></div>
 <div id="homeTickets"></div>
 </section>
-<nav id="nav">
-<button class="active" data-page="home">⌂<br>Home</button><button data-page="sites">⌕<br>سایت‌ها</button><button data-page="visits">▦<br>بازدید</button><button data-page="tickets">▣<br>تیکت</button><button data-page="pm">✓<br>PM</button><button data-page="def">!<br>کسری‌ها</button><button data-page="tech">◉<br>فناوری</button><button data-page="reports">⇩<br>گزارش</button>
+<nav id="nav" aria-label="ناوبری اصلی">
+<button class="active" data-page="home"><span class="nav-icon">⌂</span><span>خانه</span></button>
+<button data-page="sites"><span class="nav-icon">⌕</span><span>سایت‌ها</span></button>
+<button data-page="visits"><span class="nav-icon">▦</span><span>بازدیدها</span></button>
+<button data-page="tickets"><span class="nav-icon">▣</span><span>تیکت‌ها</span></button>
+<button data-page="more"><span class="nav-icon">☷</span><span>بیشتر</span></button>
 </nav>
 <section id="sites" class="hidden"><h2>جست‌وجو و اطلاعات سایت</h2><input id="siteSearch" class="search" placeholder="کد یا نام سایت را وارد کنید"><div id="siteResults"></div></section>
 <section id="visits" class="hidden"><h2>سوابق بازدید</h2><button class="btn" onclick="openVisit()">＋ ثبت بازدید جدید</button><div id="visitList"></div></section>
@@ -83,6 +87,16 @@ footer{text-align:center;color:#8a9aab;font-size:11px;margin:24px}
 <section id="pm" class="hidden"><h2>دوره PM</h2><p class="muted">دو دسته دلخواه تعریف کنید و سایت‌ها را برای فیلتر به هر دسته اختصاص دهید.</p><label>نام دسته اول</label><input id="pm1" placeholder="مثلاً PM دوره اول"><label>نام دسته دوم</label><input id="pm2" placeholder="مثلاً PM دوره دوم"><button class="btn" onclick="savePmNames()">ذخیره دسته‌ها</button><hr><select id="pmFilter" onchange="renderPM()"><option value="">همه دسته‌ها</option><option value="1">دسته اول</option><option value="2">دسته دوم</option><option value="none">بدون دسته</option></select><div id="pmList"></div></section>
 <section id="def" class="hidden"><h2>کسری‌های سایت</h2><button class="btn" onclick="openDef()">＋ ثبت کسری</button><div id="defList"></div></section>
 <section id="tech" class="hidden"><h2>فناوری‌های سایت</h2><p class="muted">برای هر سایت فناوری‌ها را انتخاب و ذخیره کنید.</p><input id="techSearch" placeholder="جست‌وجوی کد یا نام سایت"><div id="techList"></div></section>
+<section id="more" class="hidden">
+<h2>بخش‌های بیشتر</h2>
+<p class="muted">برای دسترسی به سایر امکانات برنامه، یکی از گزینه‌های زیر را انتخاب کنید.</p>
+<div class="quick-grid">
+<button class="quick" onclick="showPage('pm')"><span>◷</span>مدیریت PM</button>
+<button class="quick" onclick="showPage('def')"><span>⚠</span>کسری‌های سایت</button>
+<button class="quick" onclick="showPage('tech')"><span>◉</span>فناوری‌ها</button>
+<button class="quick" onclick="showPage('reports')"><span>⇩</span>گزارش و پشتیبان‌گیری</button>
+</div>
+</section>
 <section id="reports" class="hidden"><h2>گزارش و پشتیبان‌گیری</h2><div class="panel"><h3>پشتیبان‌گیری</h3><p class="muted">از تمام اطلاعات ثبت‌شده و سایت‌ها یک فایل پشتیبان JSON تهیه کنید.</p><button class="btn" onclick="backup()">دریافت فایل بک‌آپ</button><hr><label>بازیابی بک‌آپ</label><input type="file" id="restoreFile" accept=".json,application/json"><button class="btn alt" onclick="restoreBackup()">بازیابی اطلاعات</button></div><div class="panel" style="margin-top:10px"><h3>خروجی Excel</h3><p class="muted">گزارش سایت‌ها، بازدیدها، تیکت‌ها، کسری‌ها، PM و فناوری‌ها در شیت‌های جداگانه.</p><button class="btn" onclick="exportXlsx()">ساخت فایل Excel (XLSX)</button></div><div class="panel" style="margin-top:10px"><h3>گزارش PDF</h3><p class="muted">گزارش چاپی از اطلاعات سایت‌ها و سوابق ثبت‌شده.</p><button class="btn" onclick="printReport()">تهیه خروجی PDF / چاپ</button></div></section>
 <footer>Gonasite · Telecom Site Management</footer>
 </main>
@@ -96,7 +110,7 @@ function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&x.sites?.l
 function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
 function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function site(code){return db.sites.find(s=>s.code===code)}
-function showPage(p){document.querySelectorAll('main>section').forEach(x=>x.classList.add('hidden'));document.getElementById(p).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));renderAll()}
+function showPage(p){document.querySelectorAll('main>section').forEach(x=>x.classList.add('hidden'));document.getElementById(p).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p||(b.dataset.page==='more'&&['pm','def','tech','reports'].includes(p))));renderAll()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
 function openModal(title,html){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=html;document.getElementById('modal').classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show')}
