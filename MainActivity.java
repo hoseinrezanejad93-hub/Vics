@@ -20,6 +20,7 @@ import android.util.Base64;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private WebView printWebView;
     private ValueCallback<Uri[]> fileCallback;
     private byte[] pendingBytes;
     private String pendingMime = "application/octet-stream";
@@ -69,22 +70,44 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void printHtml(String html) {
             runOnUiThread(() -> {
                 try {
-                    WebView reportView = new WebView(MainActivity.this);
-                    reportView.setWebViewClient(new WebViewClient() {
+                    if (html == null || html.trim().isEmpty()) {
+                        Toast.makeText(MainActivity.this, "گزارش برای چاپ خالی است", Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    if (printWebView != null) {
+                        try { printWebView.destroy(); } catch (Exception ignored) {}
+                        printWebView = null;
+                    }
+                    printWebView = new WebView(MainActivity.this);
+                    printWebView.setBackgroundColor(android.graphics.Color.WHITE);
+                    WebSettings printSettings = printWebView.getSettings();
+                    printSettings.setJavaScriptEnabled(false);
+                    printSettings.setDomStorageEnabled(false);
+                    printWebView.setWebViewClient(new WebViewClient() {
+                        private boolean submitted = false;
                         @Override public void onPageFinished(WebView view, String url) {
-                            view.postDelayed(() -> {
+                            if (submitted) return;
+                            submitted = true;
+                            view.post(() -> {
                                 try {
-                                    PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
-                                    pm.print("Gonsite-Report", view.createPrintDocumentAdapter("Gonsite Report"), new PrintAttributes.Builder().build());
+                                    PrintManager manager = (PrintManager) getSystemService(PRINT_SERVICE);
+                                    if (manager == null) throw new IllegalStateException("Print service unavailable");
+                                    PrintAttributes attributes = new PrintAttributes.Builder()
+                                        .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                                        .setResolution(new PrintAttributes.Resolution("gonasite", "Gonasite", 300, 300))
+                                        .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                                        .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
+                                        .build();
+                                    manager.print("Gonasite-Report", view.createPrintDocumentAdapter("Gonasite Report"), attributes);
                                 } catch (Exception e) {
-                                    Toast.makeText(MainActivity.this, "امکان چاپ در این دستگاه فراهم نشد", Toast.LENGTH_LONG).show();
+                                    Toast.makeText(MainActivity.this, "خطا در شروع چاپ: " + e.getMessage(), Toast.LENGTH_LONG).show();
                                 }
-                            }, 350);
+                            });
                         }
                     });
-                    reportView.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null);
+                    printWebView.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null);
                 } catch (Exception e) {
-                    Toast.makeText(MainActivity.this, "خطا در ساخت گزارش", Toast.LENGTH_LONG).show();
+                    Toast.makeText(MainActivity.this, "خطا در آماده‌سازی PDF/چاپ: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 }
             });
         }
