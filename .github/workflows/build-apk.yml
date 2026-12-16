@@ -1,3 +1,4 @@
+
 name: Build Gonasite APK
 
 on:
@@ -5,16 +6,18 @@ on:
   push:
     branches:
       - main
+      - gonasite-redesign
 
 permissions:
   contents: read
 
 jobs:
   build:
+    name: Build Gonasite Android APK
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Setup Java
@@ -23,34 +26,75 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-
-      - name: Install Android packages
-        run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-
+        with:
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
+          accept-android-sdk-licenses: true
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Prepare Gonasite
+      - name: Check Source Files
+        shell: bash
         run: |
+          set -e
+          test -f MainActivity.java
+          test -f index.html
+          echo "Source files found."
+
+      - name: Prepare Android Project
+        shell: bash
+        run: |
+          set -e
+
           mkdir -p app/src/main/java/com/example/sitelookup
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/res/drawable
+          mkdir -p app/src/main/res/drawable-nodpi
 
           cp MainActivity.java app/src/main/java/com/example/sitelookup/MainActivity.java
           cp index.html app/src/main/assets/index.html
-          cp ic_gonsite.png app/src/main/res/drawable/ic_gonsite.png
 
+          if [ -f ic_gonsite.png ]; then
+            cp ic_gonsite.png app/src/main/res/drawable-nodpi/ic_gonsite.png
+          else
+            cat > app/src/main/res/drawable/ic_gonsite.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path
+                  android:fillColor="#0757A6"
+                  android:pathData="M0,0h108v108h-108z"/>
+              <path
+                  android:strokeColor="#FFFFFF"
+                  android:strokeWidth="4"
+                  android:strokeLineCap="round"
+                  android:strokeLineJoin="round"
+                  android:fillColor="@android:color/transparent"
+                  android:pathData="M54,15 L35,91 M54,15 L73,91 M42,63 L66,63 M38,78 L70,78 M46,47 L62,47 M31,91 L77,91 M54,15 L54,7 M43,31 L65,31"/>
+              <path
+                  android:strokeColor="#FFFFFF"
+                  android:strokeWidth="3"
+                  android:fillColor="@android:color/transparent"
+                  android:pathData="M36,15 Q54,-1 72,15 M27,7 Q54,-17 81,7"/>
+          </vector>
+          EOF
+          fi
+
+      - name: Create App Gradle Configuration
+        shell: bash
+        run: |
           cat > app/build.gradle <<'EOF'
           plugins {
-              id 'com.android.application' version '8.7.3'
+              id 'com.android.application'
           }
 
           android {
@@ -61,25 +105,35 @@ jobs:
                   applicationId 'com.example.sitelookup'
                   minSdk 23
                   targetSdk 28
-                  versionCode 3
-                  versionName '2.1'
+                  versionCode 5
+                  versionName '2.3'
+              }
+
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
               }
           }
           EOF
 
+      - name: Create Android Manifest
+        shell: bash
+        run: |
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
               <application
+                  android:allowBackup="true"
                   android:label="Gonasite"
                   android:icon="@drawable/ic_gonsite"
                   android:roundIcon="@drawable/ic_gonsite"
-                  android:usesCleartextTraffic="true"
-                  android:theme="@android:style/Theme.Material.Light.NoActionBar">
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar"
+                  android:usesCleartextTraffic="true">
 
                   <activity
                       android:name=".MainActivity"
-                      android:exported="true">
+                      android:exported="true"
+                      android:screenOrientation="unspecified">
 
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN"/>
@@ -91,8 +145,26 @@ jobs:
           </manifest>
           EOF
 
-      - name: Build Gonasite APK
+      - name: Verify Project Files
+        shell: bash
+        run: |
+          set -e
+          test -f app/src/main/assets/index.html
+          test -f app/src/main/java/com/example/sitelookup/MainActivity.java
+          test -f app/src/main/AndroidManifest.xml
+          test -f app/build.gradle
+          echo "Project verification passed."
+
+      - name: Build Debug APK
         run: gradle --no-daemon assembleDebug
+
+      - name: Verify APK
+        shell: bash
+        run: |
+          set -e
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          ls -lh "$APK"
 
       - name: Upload Gonasite APK
         uses: actions/upload-artifact@v4
@@ -100,3 +172,4 @@ jobs:
           name: Gonasite-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 30
