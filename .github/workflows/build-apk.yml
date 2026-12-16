@@ -168,6 +168,7 @@ jobs:
         run: |
           set -e
           grep -q "function toJalali" index.html
+          grep -q "toJalali(v.date)" index.html
           grep -q "function setPmCycle" index.html
           grep -q "pmNoSupervisor" index.html
           grep -q "function addSite" index.html
