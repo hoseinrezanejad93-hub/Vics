@@ -163,6 +163,21 @@ jobs:
           test -f app/build.gradle
           echo "Project verification passed."
 
+      - name: Verify Requested Features
+        shell: bash
+        run: |
+          set -e
+          grep -q "function toJalali" index.html
+          grep -q "function setPmCycle" index.html
+          grep -q "pmNoSupervisor" index.html
+          grep -q "function addSite" index.html
+          grep -q "permanentlyDeleteSite" index.html
+          grep -q "GonsiteBridge.printHtml(report)" index.html
+          grep -q "PM Period 2" index.html
+          grep -q "linear-gradient(145deg,#e7f5ff" index.html
+          grep -q "createPrintDocumentAdapter" MainActivity.java
+          echo "Requested feature checks passed."
+
       - name: Build Debug APK
         run: gradle --no-daemon assembleDebug
 
